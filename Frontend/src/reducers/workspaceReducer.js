@@ -10,7 +10,7 @@ import {
   WORKSPACE_ACTION_REQUEST, WORKSPACE_ACTION_FAIL,
   GET_FREELANCER_STATS_REQUEST, GET_FREELANCER_STATS_SUCCESS, GET_FREELANCER_STATS_FAIL,
   GET_CLIENT_STATS_REQUEST, GET_CLIENT_STATS_SUCCESS, GET_CLIENT_STATS_FAIL,
-  CLEAR_WORKSPACE_ERRORS,
+  CLEAR_WORKSPACE_ERRORS
 } from "../constants/workspaceConstant";
 
 const initial = {
@@ -95,7 +95,7 @@ export const workspaceReducer = (state = initial, { type, payload }) => {
 
     case CLEAR_WORKSPACE_ERRORS:
       return { ...state, error: null };
-    default:
-      return state;
+   
+  default: return state;
   }
 };

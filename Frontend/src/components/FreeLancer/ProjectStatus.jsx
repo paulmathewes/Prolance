@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { getProjectDetailsAction } from "../../actions/projectAction";
+import { getFreelancerActiveProjectsAction, } from "../../actions/projectAction.js";
+import { getFreelancerCompletedProjectsAction } from "../../actions/projectAction.js";
 import SpinLoader from "../layout/SpinLoader";
 import { Briefcase, CheckCircle, DollarSign, Clock, ChevronRight, Layers } from "lucide-react";
 
@@ -33,8 +34,6 @@ function ProjectList({ type }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { projects, isLoading } = useSelector((s) => s.freelancerProjects || {});
-
-  useEffect(() => { dispatch(getProjectDetailsAction(type)); }, [dispatch, type]);
 
   const isActive    = type === "active";
   const Icon        = isActive ? Briefcase : CheckCircle;
@@ -131,5 +130,307 @@ function ProjectList({ type }) {
   );
 }
 
-export function ActiveProjects()    { return <ProjectList type="active"    />; }
-export function CompletedProjects() { return <ProjectList type="completed" />; }
+export function ActiveProjects() { 
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { activeProjects, isLoading } = useSelector(
+    (state) => state.activeProjects
+  );
+  console.log("Redux Data:", activeProjects);
+  useEffect(() => {
+
+    dispatch(getFreelancerActiveProjectsAction());
+  }, [dispatch]);
+
+
+  if (isLoading) return <SpinLoader />;
+
+return (
+  <div style={{ fontFamily: "'DM Sans',sans-serif" }}>
+    
+    {/* 🔥 HEADER */}
+    <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap');.grad-text{font-family:'Syne',sans-serif;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}`}</style>
+    <div className="mb-7">
+      <h1 className="grad-text text-3xl font-bold mb-1">Active Projects</h1>
+      <p className="text-slate-500 text-sm">
+        {activeProjects?.length || 0} active projects
+      </p>
+    </div>
+
+    {isLoading ? (
+  <SpinLoader />
+) : !activeProjects?.length ? (
+  <div
+    className="flex flex-col items-center justify-center py-20 rounded-2xl"
+    style={{
+      border: "1px dashed rgba(99,102,241,0.25)",
+      background: "rgba(13,12,28,0.6)"
+    }}
+  >
+    <div
+      className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
+      style={{ background: "rgba(99,102,241,0.15)" }}
+    >
+      <Briefcase size={22} style={{ color: "#818cf8" }} />
+    </div>
+    <p className="font-bold text-sm mb-1" style={{ color: "rgba(148,163,184,0.7)" }}>
+      No active projects
+    </p>
+    <p className="text-xs" style={{ color: "rgba(148,163,184,0.35)" }}>
+      Projects you're working on will appear here
+    </p>
+  </div>
+    ) : (
+
+      /* 🔥 PROJECT LIST */
+      <div className="space-y-3">
+        {activeProjects.map((project, i) => (
+
+          <motion.div
+            key={project._id}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: i * 0.05 }}
+            
+            onClick={() => navigate(`/freelancer/projects/${project._id}`)}
+            
+            className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 rounded-2xl cursor-pointer transition-all hover:border-indigo-400"
+            
+            style={{
+              background: "rgba(13,12,28,0.9)",
+              border: "1px solid rgba(99,102,241,0.18)"
+            }}
+          >
+
+            {/* LEFT */}
+            <div className="flex-1 min-w-0">
+              <h3
+                className="text-slate-100 font-bold text-base leading-tight mb-1 truncate"
+                style={{ fontFamily: "'Syne',sans-serif" }}
+              >
+                {project.title}
+              </h3>
+
+              <p className="text-slate-500 text-sm line-clamp-2 leading-relaxed">
+                {project.description}
+              </p>
+            </div>
+
+            {/* STATUS + BUDGET */}
+            <div className="flex sm:flex-col items-center sm:items-end gap-3 shrink-0">
+
+              {/* STATUS BADGE */}
+              <div
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                style={{
+                  background: "rgba(34,197,94,0.12)",
+                  border: "1px solid rgba(34,197,94,0.28)",
+                  color: "#4ade80"
+                }}
+              >
+                <div
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ background: "#4ade80" }}
+                />
+                In Progress
+              </div>
+
+              {/* BUDGET */}
+              <div className="text-xs font-bold text-indigo-400">
+                ₹{(project?.contract?.agreedAmount || project?.budget || 0).toLocaleString()}
+              </div>
+            </div>
+
+            {/* ACTIONS */}
+            <div className="flex gap-2 shrink-0">
+
+              {/* VIEW DETAILS */}
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/freelancer/projects/${project._id}`);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold transition-all"
+                style={{
+                  background: "rgba(99,102,241,0.12)",
+                  border: "1px solid rgba(99,102,241,0.28)",
+                  color: "#a5b4fc",
+                }}
+              >
+                View Details
+              </motion.button>
+
+              {/* WORKSPACE */}
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/freelancer/projects/${project._id}/workspace`);
+                }}
+                className="px-4 py-2 rounded-xl text-white text-xs font-semibold"
+                style={{
+                  background: "linear-gradient(135deg,#6366f1,#a855f7)",
+                  boxShadow: "0 0 18px rgba(99,102,241,0.35)"
+                }}
+              >
+                Workspace
+              </motion.button>
+
+            </div>
+
+          </motion.div>
+        ))}
+      </div>
+    )}
+  </div>
+);
+}
+
+export const CompletedProjects = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { completedProjects, isLoading } = useSelector(
+    (state) => state.completedProjects
+  );
+
+  useEffect(() => {
+    dispatch(getFreelancerCompletedProjectsAction());
+  }, [dispatch]);
+
+  if (isLoading) return <SpinLoader />;
+
+  return (
+    <div style={{ fontFamily: "'DM Sans',sans-serif" }}>
+      
+      {/* HEADER */}
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap');.grad-text{font-family:'Syne',sans-serif;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}`}</style>
+
+      <div className="mb-7">
+        <h1 className="grad-text text-3xl font-bold mb-1">
+          Completed Projects
+        </h1>
+        <p className="text-slate-500 text-sm">
+          {completedProjects?.length || 0} completed projects
+        </p>
+      </div>
+
+      {!completedProjects?.length ? (
+        <div
+          className="flex flex-col items-center justify-center py-20 rounded-2xl"
+          style={{
+            border: "1px dashed rgba(99,102,241,0.25)",
+            background: "rgba(13,12,28,0.6)"
+          }}
+        >
+          <p className="text-slate-500 font-medium">
+            No completed projects
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {completedProjects.map((project, i) => (
+
+            <motion.div
+              key={project._id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: i * 0.05 }}
+
+              onClick={() => navigate(`/freelancer/projects/${project._id}`)}
+
+              className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 rounded-2xl cursor-pointer transition-all hover:border-indigo-400"
+
+              style={{
+                background: "rgba(13,12,28,0.9)",
+                border: "1px solid rgba(99,102,241,0.18)"
+              }}
+            >
+
+              {/* LEFT */}
+              <div className="flex-1 min-w-0">
+                <h3
+                  className="text-slate-100 font-bold text-base leading-tight mb-1 truncate"
+                  style={{ fontFamily: "'Syne',sans-serif" }}
+                >
+                  {project.title}
+                </h3>
+
+                <p className="text-slate-500 text-sm line-clamp-2 leading-relaxed">
+                  {project.description}
+                </p>
+              </div>
+
+              {/* STATUS + BUDGET */}
+              <div className="flex sm:flex-col items-center sm:items-end gap-3 shrink-0">
+
+                <div
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                  style={{
+                    background: "rgba(34,197,94,0.12)",
+                    border: "1px solid rgba(34,197,94,0.28)",
+                    color: "#4ade80"
+                  }}
+                >
+                  <div
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ background: "#4ade80" }}
+                  />
+                  Completed
+                </div>
+
+                <div className="text-xs font-bold text-indigo-400">
+                  ₹{(project?.contract?.agreedAmount || project?.budget || 0).toLocaleString()}
+                </div>
+              </div>
+
+              {/* ACTIONS */}
+              <div className="flex gap-2 shrink-0">
+
+                {/* VIEW DETAILS */}
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/freelancer/projects/${project._id}`);
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold transition-all"
+                  style={{
+                    background: "rgba(99,102,241,0.12)",
+                    border: "1px solid rgba(99,102,241,0.28)",
+                    color: "#a5b4fc",
+                  }}
+                >
+                  View Details
+                </motion.button>
+
+                {/* WORKSPACE */}
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/freelancer/projects/${project._id}/workspace`);
+                  }}
+                  className="px-4 py-2 rounded-xl text-white text-xs font-semibold"
+                  style={{
+                    background: "linear-gradient(135deg,#6366f1,#a855f7)",
+                    boxShadow: "0 0 18px rgba(99,102,241,0.35)"
+                  }}
+                >
+                  Workspace
+                </motion.button>
+
+              </div>
+
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

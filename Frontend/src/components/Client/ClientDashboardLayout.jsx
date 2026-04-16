@@ -10,7 +10,7 @@ const navLinks = [
   { path: "/projects",       icon: Folder,         label: "My Projects"  },
   { path: "/proposals/all",  icon: Folder,         label: "All Proposals"},
   { path: "/chat",           icon: MessagesSquare, label: "Chats"        },
-  { path: "/completed",      icon: CheckCircle,    label: "Completed"    },
+  { path: "/completed-projects",      icon: CheckCircle,    label: "Completed"    },
   { path: "/profile/me",     icon: User,           label: "Profile"      },
 ];
 

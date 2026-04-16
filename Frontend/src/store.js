@@ -10,6 +10,8 @@ import {
   getProjectDetailsReducer,
   getProjectProposalsReducer,
   getProjectsByFilterReducer,
+  getFreelancerActiveProjectsReducer,
+  getFreelancerCompletedProjectsReducer,
 } from "./reducers/projectReducer";
 import {
   myChatsReducer,
@@ -26,6 +28,9 @@ const reducers = combineReducers({
   myProjects:         getMyProjectsReducer,
   projectDetails:     getProjectDetailsReducer,
   allProjects:        getProjectsByFilterReducer,
+  activeProjects:     getFreelancerActiveProjectsReducer,
+  completedProjects:  getFreelancerCompletedProjectsReducer,
+  
   // proposals
   myProposals:        getMyProposalsReducer,
   projectProposals:   getProjectProposalsReducer,

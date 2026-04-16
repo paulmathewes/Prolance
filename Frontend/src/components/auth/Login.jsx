@@ -55,11 +55,13 @@ const Login = () => {
     e.preventDefault();
     if (!validate()) return;
 
-    const { success } = await dispatch(LoginUserAction(form));
-    if (success) {
+    const response = await dispatch(LoginUserAction(form));
+  
+    if (response.success) {
       setForm({ email: '', password: '' });
       toast.success("Logged in!..");
-      navigate(user?.role == "client" ? "/" : "/freelancer");
+      
+      navigate(response.response.data.user?.role == "client" ? "/dashboard" : "/freelancer/dashboard");
     }
   };
 

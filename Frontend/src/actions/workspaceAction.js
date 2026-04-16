@@ -1,3 +1,4 @@
+console.log("🔥 ACTION CALLED");
 import { axiosInstance as axios } from "../utils/axiosInstance";
 import {
   GET_WORKSPACE_REQUEST, GET_WORKSPACE_SUCCESS, GET_WORKSPACE_FAIL,
@@ -12,7 +13,6 @@ import {
   GET_FREELANCER_STATS_REQUEST, GET_FREELANCER_STATS_SUCCESS, GET_FREELANCER_STATS_FAIL,
   GET_CLIENT_STATS_REQUEST, GET_CLIENT_STATS_SUCCESS, GET_CLIENT_STATS_FAIL,
 } from "../constants/workspaceConstant";
-
 const act = (dispatch, type, payload) => dispatch({ type, payload });
 
 // ── Workspace ────────────────────────────────────────────────────────────────
@@ -71,12 +71,29 @@ export const completeProjectAction = (id) => async (dispatch) => {
 export const createPaymentIntentAction = (projectId) => async (dispatch) => {
   try {
     act(dispatch, PAYMENT_INTENT_REQUEST);
-    const { data } = await axios.post(`/api/workspace/${projectId}/payment/intent`);
+
+    const { data } = await axios.post(
+      `/api/workspace/${projectId}/payment/intent`,
+      {},
+      { withCredentials: true } // 👈 ADD THIS
+    );
+
     act(dispatch, PAYMENT_INTENT_SUCCESS, data);
-    return { success: true, clientSecret: data.clientSecret, paymentIntentId: data.paymentIntentId, amount: data.amount, freelancer: data.freelancer };
+
+    return {
+      success: true,
+      clientSecret: data.clientSecret,
+    };
+
   } catch (e) {
+    console.error("Payment Error:", e.response || e); // 👈 ADD THIS
+
     act(dispatch, PAYMENT_INTENT_FAIL, e.response?.data?.message || e.message);
-    return { success: false, message: e.response?.data?.message };
+
+    return {
+      success: false,
+      message: e.response?.data?.message || e.message || "Something went wrong",
+    };
   }
 };
 
@@ -85,6 +102,7 @@ export const confirmPaymentAction = (projectId, paymentIntentId) => async (dispa
     act(dispatch, WORKSPACE_ACTION_REQUEST);
     const { data } = await axios.post(`/api/workspace/${projectId}/payment/confirm`, { paymentIntentId });
     act(dispatch, PAYMENT_CONFIRM_SUCCESS, data.project);
+    dispatch(getClientStatsAction());
     return { success: true };
   } catch (e) {
     act(dispatch, WORKSPACE_ACTION_FAIL, e.response?.data?.message || e.message);
@@ -126,10 +144,21 @@ export const getFreelancerStatsAction = () => async (dispatch) => {
   } catch (e) { act(dispatch, GET_FREELANCER_STATS_FAIL, e.response?.data?.message || e.message); }
 };
 
+// export const getClientStatsAction = () => async (dispatch) => {
+//   try {
+//     act(dispatch, GET_CLIENT_STATS_REQUEST);
+//     const { data } = await axios.get("/api/stats/client");
+//     act(dispatch, GET_CLIENT_STATS_SUCCESS, data.stats);
+//   } catch (e) { act(dispatch, GET_CLIENT_STATS_FAIL, e.response?.data?.message || e.message); }
+// };
+
+
 export const getClientStatsAction = () => async (dispatch) => {
   try {
     act(dispatch, GET_CLIENT_STATS_REQUEST);
-    const { data } = await axios.get("/api/stats/client");
-    act(dispatch, GET_CLIENT_STATS_SUCCESS, data.stats);
-  } catch (e) { act(dispatch, GET_CLIENT_STATS_FAIL, e.response?.data?.message || e.message); }
+    const { data } = await axios.get("/api/client/stats");
+    act(dispatch, GET_CLIENT_STATS_SUCCESS, data);
+  } catch (e) {
+    act(dispatch, GET_CLIENT_STATS_FAIL, e.response?.data?.message || e.message);
+  }
 };

@@ -78,23 +78,27 @@ module.exports.getMyProjectsController = catchAsync(async (req, res, next) => {
   }
 );
 
-module.exports.getProjectDetailsController = catchAsync(async (req, res, next) => {
+const mongoose = require("mongoose");
 
-  const project = await Project.findById(req.params.id)
-    .populate("client", "name avatar")
-    .populate("selectedFreelancer", "name avatar");
-
-  if (!project) {
-    throw new ErrorHandler("Project not found", 404);
+module.exports.getProjectDetailsController = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid project ID"
+    });
   }
 
-  res.status(200).json({
-    success: true,
-    project,
+  const project = await Project.findById(id)
+  .populate({
+    path: "contract",
+    populate: {
+      path: "proposal"
+    }
   });
 
-});
-
+  res.json({ project });
+};
 module.exports.deleteProjectController = catchAsync(async (req, res, next) => {
 
   const project = await Project.findById(req.params.id);
@@ -305,32 +309,40 @@ module.exports.getAllClientProposalsController = catchAsync(async (req,res) => {
 })
 
 
-module.exports.getFreelancerActiveProjects = catchAsync(async(req,res)=>{
+module.exports.getFreelancerActiveProjects = catchAsync(async (req, res) => {
+  console.log("API HIT");
 
-    const projects = await Project.find({
-        selectedFreelancer:req.user._id,
-        status:"in-progress"
-    });
+  const userId = req.userId;
 
-    res.status(200).json({
-        success:true,
-        projects
-    });
+  const projects = await Project.find({
+    selectedFreelancer: userId,
+    status: "in-progress"
+  });
 
+  console.log("Projects:", projects);
+
+  res.status(200).json({
+    success: true,
+    projects
+  });
 });
 
-module.exports.getFreelancerCompletedProjects = catchAsync(async(req,res)=>{
+module.exports.getFreelancerCompletedProjects = catchAsync(async (req, res) => {
+  const projects = await Project.find({
+    selectedFreelancer: req.userId,
+    status: "completed",
+  })
+  .populate({
+    path: "contract",
+    populate: {
+      path: "proposal"
+    }
+  });
 
-    const projects = await Project.find({
-        selectedFreelancer:req.user._id,
-        status:"completed"
-    });
-
-    res.status(200).json({
-        success:true,
-        projects
-    });
-
+  res.status(200).json({
+    success: true,
+    projects,
+  });
 });
 
 

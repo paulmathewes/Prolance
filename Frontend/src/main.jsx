@@ -5,7 +5,8 @@ import App from './App.jsx'
 import { Provider } from 'react-redux'
 import store from './store.js'
 import {BrowserRouter} from 'react-router-dom'
-
+import axios from "axios"
+axios.defaults.credentials = true;
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>

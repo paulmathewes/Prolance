@@ -21,14 +21,15 @@ import EditProject from './components/Client/EditProject';
 import Dashboard from './components/FreeLancer/Dashboard';
 import BrowseProjects from './components/FreeLancer/BrowseProjects';
 import MyProposals from './components/FreeLancer/MyProposals';
-import { ActiveProjects, CompletedProjects } from './components/FreeLancer/ProjectStatus';
+import { ActiveProjects, CompletedProjects as FreelancerCompletedProjects } from './components/FreeLancer/ProjectStatus';
 import FreelancerProjectDetails from './components/FreeLancer/FreelancerProjectDetails';
 import FreelancerDashboardLayout from './components/FreeLancer/FreelancerDashboardLayout';
 import ProjectProposals from './components/Client/ProjectProposals';
 import AllProposals from './components/Client/AllProposals';
 import ChatPage from './components/Chat/ChatPage';
 import WorkspacePage from './components/Workspace/WorkspacePage';
-
+import ClientDashboard from './components/Client/Dashboard';
+import ClientCompletedProjects from './components/Client/ClientCompletedProjects';
 function App() {
   const [appLoading, setAppLoading] = useState(true); 
   const { isAuthenticated, isLoading, user } = useSelector((state) => state.user);
@@ -57,7 +58,7 @@ function App() {
             
             {user?.role === "client" ? 
               <Route path="/" element={<ClientDashboardLayout />}>
-                <Route path="dashboard" element={<p className='text-white'>ClientHome</p>} />
+                <Route path="dashboard" element={<ClientDashboard />} />
                 <Route path="create-project" element={<CreateProject />} />
                 <Route path='profile/:id' element={<Profile />}/>
                 <Route path="projects" element={<MyProjects />} />
@@ -66,7 +67,7 @@ function App() {
                 <Route path="projects/:id/workspace" element={<WorkspacePage />} />
                 <Route path='proposals/all' element={<AllProposals />} />
                 <Route path="edit-project/:id" element={<EditProject />} />
-                <Route path="completed" element={<p className='text-white'>Completed Projects</p>} />
+                <Route path="completed-projects" element={<ClientCompletedProjects />} />
                 <Route path="client-projects" element={<p className='text-white'>ClientProjects</p>} />
               </Route>
             :
@@ -77,7 +78,7 @@ function App() {
                 <Route path="projects/:id/workspace" element={<WorkspacePage />} />
                 <Route path="my-proposals" element={<MyProposals />} />
                 <Route path="active-projects" element={<ActiveProjects />} />
-                <Route path="completed-projects" element={<CompletedProjects />} />
+                <Route path="completed-projects" element={<FreelancerCompletedProjects />} />
                 <Route path="profile/:id" element={<Profile />} />
               </Route>
             }

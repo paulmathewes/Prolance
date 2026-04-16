@@ -141,3 +141,56 @@ export const getAllClientProposalsReducer = (state = { proposals: [],isLoading: 
       return state;
   }
 };
+
+export const getFreelancerActiveProjectsReducer = (
+  state = { activeProjects: [], isLoading: false },
+  { type, payload }
+) => {
+  switch (type) {
+    case "ACTIVE_PROJECTS_REQUEST":
+      return {
+        ...state,
+        isLoading: true,
+      };
+
+    case "ACTIVE_PROJECTS_SUCCESS":
+      return {
+        isLoading: false,
+        activeProjects: payload,
+      };
+
+    case "ACTIVE_PROJECTS_FAIL":
+      return {
+        isLoading: false,
+        error: payload,
+      };
+
+    default:
+      return state;
+  }
+};
+
+export const getFreelancerCompletedProjectsReducer = (
+  state = { completedProjects: [], isLoading: false },
+  { type, payload }
+) => {
+  switch (type) {
+    case "COMPLETED_PROJECTS_REQUEST":
+      return { ...state, isLoading: true };
+
+    case "COMPLETED_PROJECTS_SUCCESS":
+      return {
+        isLoading: false,
+        completedProjects: payload,
+      };
+
+    case "COMPLETED_PROJECTS_FAIL":
+      return {
+        isLoading: false,
+        error: payload,
+      };
+
+    default:
+      return state;
+  }
+};

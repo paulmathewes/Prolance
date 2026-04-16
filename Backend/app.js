@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const app = express();
 const cors = require("cors");
@@ -10,7 +11,7 @@ const projectRouter   = require("./routers/projectRouter");
 const contractRouter  = require("./routers/contractRouter");
 const chatRouter      = require("./routers/chatRouter");
 const workspaceRouter = require("./routers/workspaceRouter");
-
+const paymentRouter = require("./routers/paymentRouter");
 const allowedOrigins = [
   "http://localhost:5173",
 ];
@@ -30,12 +31,12 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+app.use("/api", paymentRouter);
 app.use("/api", userRouter);
 app.use("/api", projectRouter);
 app.use("/api", contractRouter);
 app.use("/api", chatRouter);
 app.use("/api", workspaceRouter);
-
+app.use("/api/client", require("./routers/clientRouter"));
 app.use(errorMiddleware);
 module.exports = app;

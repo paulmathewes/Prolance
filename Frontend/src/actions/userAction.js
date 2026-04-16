@@ -23,12 +23,12 @@ export const registerUserAction = ({name,email,password,role}) => async(dispatch
 export const LoginUserAction = ({email,password}) => async (dispatch) =>{
     try {
         dispatch({type : LOGIN_USER_REQUEST});
-        const {data} = await axios.post("/api/login",{email,password}, { withCredentials: true }); 
+        const response = await axios.post("/api/login",{email,password}, { withCredentials: true }); 
         dispatch({
             type : LOGIN_USER_SUCCESS,
-            payload : data.user
+            payload : response.data.user
         })
-        return {success : true};
+        return {success : true, response};
     } catch (error) {
         dispatch({
             type : LOGIN_USER_FAIL,
@@ -50,23 +50,27 @@ export const logoutUserAction = () => async(dispatch) => {
     }
 }
 
-export const loadUserAction = () => async(dispatch) => {
-    try{
-        dispatch({type : LOAD_USER_REQUEST});
-        const {data} = await axios.get(`/api/user/me`,{
-            withCredentials: true 
-        });
-        dispatch({
-            type: LOAD_USER_SUCCESS,
-            payload: data.userDetails
-        });
-    }catch(error){
-        dispatch({
-            type: LOAD_USER_FAIL,
-            payload: error.response?.data?.message || error.message
-        })
-    }
-}
+export const loadUserAction = () => async (dispatch) => {
+  try {
+    dispatch({ type: "LOAD_USER_REQUEST" });
+
+    const { data } = await axios.get("/api/me", {
+      withCredentials: true,
+    });
+
+    dispatch({
+      type: "LOAD_USER_SUCCESS",
+      payload: data.user,
+    });
+
+  } catch (error) {
+    dispatch({
+      type: "LOAD_USER_FAIL",
+      payload: error.response?.data?.message || error.message,
+    });
+  }
+};
+
 
 export const getUserDetailsAction = (id) => async(dispatch) => {
     try{
@@ -74,7 +78,6 @@ export const getUserDetailsAction = (id) => async(dispatch) => {
         const {data} = await axios.get(`/api/user/${id}`,{
             withCredentials: true 
         });
-        console.log("UserDetails:",data);
         dispatch({
             type: GET_USER_DETAILS_SUCCESS,
             payload: data.userDetails
