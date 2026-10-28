@@ -8,7 +8,7 @@
     "start": "nodemon server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "author": "Md Ali",
+  "author": "B Paul Mathewes",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
